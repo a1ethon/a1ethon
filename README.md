@@ -1,4 +1,4 @@
-<img src="assets/hero.webp" alt="Aryan Yadav. Event-driven systems, on-device machine learning and AI pipelines." width="100%">
+<img src="assets/aryan-yadav.webp" alt="Aryan Yadav. Event-driven systems, on-device machine learning and AI pipelines." width="100%">
 
 ![Python](https://img.shields.io/badge/Python-1F3A5F?style=flat-square&logo=python&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-1F3A5F?style=flat-square&logo=kotlin&logoColor=white)
