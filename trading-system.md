@@ -29,15 +29,7 @@ A strategy is only as good as its execution. Feeds go silent, orders fill in par
 
 ## Event engine
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1F2F4A','primaryTextColor':'#FFFFFF','primaryBorderColor':'#5B86A3','lineColor':'#7C8798','secondaryColor':'#1F2F4A','tertiaryColor':'#1F2F4A','edgeLabelBackground':'#1F2F4A','labelBackgroundColor':'#1F2F4A','transitionLabelColor':'#FFFFFF','signalColor':'#748296','signalTextColor':'#748296','loopTextColor':'#748296','labelTextColor':'#FFFFFF','actorTextColor':'#FFFFFF','actorLineColor':'#748296','fontSize':'15px'}}}%%
-flowchart LR
-  WS[Market feed threads<br/>Order stream<br/>REST sensors] --> BUS{{EventBus}}
-  SY[Clock publisher<br/>Position reconciler<br/>PostgreSQL watchlist] --> BUS
-  BUS -- tick, order,<br/>broadcast --> W[Watcher<br/>one per trade]
-  W --> GW[Broker gateway<br/>rate-limit buckets]
-  W --> SW[(State writer)]
-```
+<img src="assets/trading-system-1.webp" alt="Event engine architecture" width="100%">
 
 Inputs become immutable events carrying monotonic and wall-clock timestamps. Watchers wait on `queue.get()`, so work happens only when something changes.
 
@@ -75,17 +67,7 @@ A warm-up gate holds trading until enough instruments have live prices. A health
 
 ## Order state machine
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1F2F4A','primaryTextColor':'#FFFFFF','primaryBorderColor':'#5B86A3','lineColor':'#7C8798','secondaryColor':'#1F2F4A','tertiaryColor':'#1F2F4A','edgeLabelBackground':'#1F2F4A','labelBackgroundColor':'#1F2F4A','transitionLabelColor':'#FFFFFF','signalColor':'#748296','signalTextColor':'#748296','loopTextColor':'#748296','labelTextColor':'#FFFFFF','actorTextColor':'#FFFFFF','actorLineColor':'#748296','fontSize':'15px'}}}%%
-stateDiagram-v2
-  direction LR
-  [*] --> HUNTING
-  HUNTING --> RESTING: order placed
-  RESTING --> LIVE: entry filled
-  RESTING --> HUNTING: retracted
-  LIVE --> CLOSED: stop, target or square-off
-  CLOSED --> [*]
-```
+<img src="assets/trading-system-2.webp" alt="Order state machine" width="100%">
 
 Each trade is an isolated finite state machine. Trailing stops follow a ladder of R-multiples computed before entry, so no exit logic is improvised while a position is open.
 
@@ -108,25 +90,7 @@ Above these sit an end-of-day square-off, a daily loss limit that halts new orde
 - **Orphan detection.** Positions that no watcher owns are found and reported.
 - **Ghost order cleanup.** Remaining order legs are cancelled and verified before a trade is marked closed.
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#1F2F4A','primaryTextColor':'#FFFFFF','primaryBorderColor':'#5B86A3','lineColor':'#7C8798','secondaryColor':'#1F2F4A','tertiaryColor':'#1F2F4A','edgeLabelBackground':'#1F2F4A','labelBackgroundColor':'#1F2F4A','transitionLabelColor':'#FFFFFF','signalColor':'#748296','signalTextColor':'#748296','loopTextColor':'#748296','labelTextColor':'#FFFFFF','actorTextColor':'#FFFFFF','actorLineColor':'#748296','fontSize':'15px'}}}%%
-sequenceDiagram
-  participant E as Engine
-  participant D as Saved state
-  participant B as Broker
-  E->>D: load trades from today
-  E->>B: fetch positions and orders
-  B-->>E: live truth
-  E->>E: match state with positions
-  alt trade still open
-    E->>E: resume in RESTING or LIVE
-  else already closed
-    E->>D: mark CLOSED
-  end
-  loop while market is open
-    E->>B: reconcile positions
-  end
-```
+<img src="assets/trading-system-3.webp" alt="Crash recovery sequence" width="100%">
 
 ## Position sizing
 

@@ -26,19 +26,7 @@ Most notifications could have waited, but muting them all means missing the ones
 
 ## Architecture
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#6B4555','primaryTextColor':'#FFFFFF','primaryBorderColor':'#C98F7C','lineColor':'#7C8798','secondaryColor':'#6B4555','tertiaryColor':'#6B4555','edgeLabelBackground':'#6B4555','labelBackgroundColor':'#6B4555','transitionLabelColor':'#FFFFFF','signalColor':'#748296','signalTextColor':'#748296','loopTextColor':'#748296','labelTextColor':'#FFFFFF','actorTextColor':'#FFFFFF','actorLineColor':'#748296','fontSize':'15px'}}}%%
-flowchart LR
-  A[Notification<br/>listener] --> J{{Judge}}
-  J <--> M[Quantised transformer<br/>ONNX Runtime]
-  P[Personal layer] --> J
-  J -- deliver --> S([Shown now])
-  J -- hold --> V[(Encrypted vault)]
-  V --> W[Window scheduler] --> D([Delivered together])
-  W -. daily totals only .-> API[Cloudflare Worker]
-  API --> DO[(Durable Object<br/>SQLite)]
-  WEB[React dashboard] --> API
-```
+<img src="assets/stavora-1.webp" alt="Stavora system architecture" width="100%">
 
 | Layer | Technology |
 |---|---|
@@ -66,24 +54,7 @@ fun run(n: Notification): Verdict = try {
 
 **Monotonic model authority.** The model can promote a message but never suppress one the rules allow. This bounds the effect of a wrong prediction by design, whatever the model's accuracy.
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#6B4555','primaryTextColor':'#FFFFFF','primaryBorderColor':'#C98F7C','lineColor':'#7C8798','secondaryColor':'#6B4555','tertiaryColor':'#6B4555','edgeLabelBackground':'#6B4555','labelBackgroundColor':'#6B4555','transitionLabelColor':'#FFFFFF','signalColor':'#748296','signalTextColor':'#748296','loopTextColor':'#748296','labelTextColor':'#FFFFFF','actorTextColor':'#FFFFFF','actorLineColor':'#748296','fontSize':'15px'}}}%%
-sequenceDiagram
-  participant A as Android
-  participant J as Judge
-  participant M as Model
-  participant V as Encrypted vault
-  A->>J: notification posted
-  J->>J: safety layer, then rules
-  alt allowed by rules
-    J-->>A: show now
-  else undecided
-    J->>M: read on the phone
-    M-->>J: urgent or not
-    J->>V: hold if not urgent
-    V-->>A: deliver at the next window
-  end
-```
+<img src="assets/stavora-2.webp" alt="Path of one notification" width="100%">
 
 ## On-device machine learning
 

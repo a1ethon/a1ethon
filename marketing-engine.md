@@ -20,19 +20,7 @@ Generating content is now cheap. Trusting it isn't. A small business can't check
 
 ## Pipeline
 
-```mermaid
-%%{init: {'theme':'base','themeVariables':{'primaryColor':'#235548','primaryTextColor':'#FFFFFF','primaryBorderColor':'#B9A25C','lineColor':'#7C8798','secondaryColor':'#235548','tertiaryColor':'#235548','edgeLabelBackground':'#235548','labelBackgroundColor':'#235548','transitionLabelColor':'#FFFFFF','signalColor':'#748296','signalTextColor':'#748296','loopTextColor':'#748296','labelTextColor':'#FFFFFF','actorTextColor':'#FFFFFF','actorLineColor':'#748296','fontSize':'15px'}}}%%
-stateDiagram-v2
-  direction LR
-  [*] --> DRAFT
-  DRAFT --> REVIEW: validated
-  REVIEW --> DRAFT: revised
-  REVIEW --> APPROVED: signed off
-  APPROVED --> EXPORTED
-  EXPORTED --> PLACED
-  PLACED --> MEASURED
-  MEASURED --> [*]
-```
+<img src="assets/marketing-engine-1.webp" alt="Content lifecycle state machine" width="100%">
 
 Each piece is a versioned state machine. Any edit creates a new version and returns it to `DRAFT`. Published versions are immutable.
 
